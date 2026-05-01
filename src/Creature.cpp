@@ -1,5 +1,6 @@
 #include "Creature.h"
 #include <iostream>
+#include <numbers>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -37,24 +38,98 @@ Creature::Creature (b2World* world) : m_world (world), m_hasFallen(false), m_isT
 		// JAMBE
 		bodyDef.position.Set(0.0f,2.44f);
 		m_bodies[JAMBE] = m_world->CreateBody(&bodyDef);
-        shape.SetAsBox(0.2f, 1.0f);
+        shape.SetAsBox(0.3f, 1.0f);
         fixture.density = 5.0f;
 		m_bodies[JAMBE]->CreateFixture(&fixture);
 
-		// TRONC
-		bodyDef.position.Set(0.0f,4.36f);
-		m_bodies[TRONC] = m_world->CreateBody(&bodyDef);
+		// TRONC_D
+		bodyDef.position.Set(-0.8f,4.18f);
+		bodyDef.angle = std::numbers::pi_v<float> / 5.0f;
+		m_bodies[TRONC_D] = m_world->CreateBody(&bodyDef);
         shape.SetAsBox(0.2f, 0.9f);
-        fixture.density = 2.52f;
-		m_bodies[TRONC]->CreateFixture(&fixture);
+        fixture.density = 4.0f;
+		m_bodies[TRONC_D]->CreateFixture(&fixture);
+
+		// BRAS_DD
+		bodyDef.position.Set(-0.52f,5.38f);
+		bodyDef.angle = std::numbers::pi_v<float> / 5.0f;
+		m_bodies[BRAS_DD] = m_world->CreateBody(&bodyDef);
+        shape.SetAsBox(0.7f, 0.1f);
+        fixture.density = 2.5f;
+		m_bodies[BRAS_DD]->CreateFixture(&fixture);
+
+		// BRAS_DG
+		bodyDef.position.Set(-2.05f,4.33f);
+		bodyDef.angle = std::numbers::pi_v<float> / 5.0f;
+		m_bodies[BRAS_DG] = m_world->CreateBody(&bodyDef);
+        shape.SetAsBox(0.7f, 0.1f);
+        fixture.density = 2.5f;
+		m_bodies[BRAS_DG]->CreateFixture(&fixture);
+
+		// MAIN_DD
+		bodyDef.position.Set(0.28f,5.93f);
+		bodyDef.angle = std::numbers::pi_v<float> / 5.0f;
+		m_bodies[MAIN_DD] = m_world->CreateBody(&bodyDef);
+        shape.SetAsBox(0.25f, 0.25f);
+        fixture.density = 1.0f;
+		m_bodies[MAIN_DD]->CreateFixture(&fixture);
+
+		// MAIN_DG
+		bodyDef.position.Set(-2.8f,3.7f);
+		bodyDef.angle = std::numbers::pi_v<float> / 5.0f;
+		m_bodies[MAIN_DG] = m_world->CreateBody(&bodyDef);
+        shape.SetAsBox(0.25f, 0.25f);
+        fixture.density = 1.0f;
+		m_bodies[MAIN_DG]->CreateFixture(&fixture);
+
+		// TETE_D
+		bodyDef.position.Set(-1.52f,5.16f);
+		bodyDef.angle = std::numbers::pi_v<float> / 5.0f;
+		m_bodies[TETE_D] = m_world->CreateBody(&bodyDef);
+        shape.SetAsBox(0.3f, 0.3f);
+        fixture.density = 2.0f;
+		m_bodies[TETE_D]->CreateFixture(&fixture);
+
+		// TRONC_G
+		bodyDef.position.Set(0.75f,4.0f);
+		bodyDef.angle = -std::numbers::pi_v<float> / 5.0f;
+		m_bodies[TRONC_G] = m_world->CreateBody(&bodyDef);
+        shape.SetAsBox(0.2f, 0.7f);
+        fixture.density = 4.0f;
+		m_bodies[TRONC_G]->CreateFixture(&fixture);
+
+		// TETE_G
+		bodyDef.position.Set(1.35f,4.83f);
+		bodyDef.angle = -std::numbers::pi_v<float> / 5.0f;
+		m_bodies[TETE_G] = m_world->CreateBody(&bodyDef);
+        shape.SetAsBox(0.3f, 0.3f);
+        fixture.density = 2.0f;
+		m_bodies[TETE_G]->CreateFixture(&fixture);
+
+		// BRAS_GG
+		bodyDef.position.Set(1.85f,3.93f);
+		bodyDef.angle = -std::numbers::pi_v<float> / 5.0f;
+		m_bodies[BRAS_GG] = m_world->CreateBody(&bodyDef);
+        shape.SetAsBox(0.7f, 0.1f);
+        fixture.density = 2.5f;
+		m_bodies[BRAS_GG]->CreateFixture(&fixture);
+
+		// MAIN_GG
+		bodyDef.position.Set(2.65f,3.35f);
+		bodyDef.angle = -std::numbers::pi_v<float> / 5.0f;
+		m_bodies[MAIN_GG] = m_world->CreateBody(&bodyDef);
+        shape.SetAsBox(0.25f, 0.25f);
+        fixture.density = 1.0f;
+		m_bodies[MAIN_GG]->CreateFixture(&fixture);
+		
 
 		// Creation des articulations
 		// ==========================
 
 		// Proprietes communes
 		b2RevoluteJointDef jointDef;
-		jointDef.lowerAngle = -0.5f * b2_pi;
-		jointDef.upperAngle = 0.5f * b2_pi;
+		jointDef.lowerAngle = -50.5f * b2_pi;
+		jointDef.upperAngle = 50.5f * b2_pi;
 		jointDef.enableLimit = true;
 		jointDef.enableMotor = true;
 		jointDef.maxMotorTorque = 100.0f;
@@ -63,14 +138,59 @@ Creature::Creature (b2World* world) : m_world (world), m_hasFallen(false), m_isT
 		jointDef.Initialize(m_bodies[PIED],m_bodies[JAMBE],m_bodies[PIED]->GetWorldCenter()+b2Vec2(0.0f,0.2f));
 		m_joints[CHEVILLE] = (b2RevoluteJoint*) m_world->CreateJoint(&jointDef);
 
-		// HANCHE
-		jointDef.Initialize(m_bodies[JAMBE],m_bodies[TRONC],m_bodies[JAMBE]->GetWorldCenter()+b2Vec2(0.0f,1.0f));
-		m_joints[HANCHE] = (b2RevoluteJoint*) m_world->CreateJoint(&jointDef);
+		// HANCHE_D
+		jointDef.Initialize(m_bodies[JAMBE],m_bodies[TRONC_D],m_bodies[JAMBE]->GetWorldCenter()+b2Vec2(-0.3f,1.0f));
+		m_joints[HANCHE_D] = (b2RevoluteJoint*) m_world->CreateJoint(&jointDef);
+		
+		// HANCHE_G
+		jointDef.Initialize(m_bodies[JAMBE],m_bodies[TRONC_G],m_bodies[JAMBE]->GetWorldCenter()+b2Vec2(0.3f,1.0f));
+		m_joints[HANCHE_G] = (b2RevoluteJoint*) m_world->CreateJoint(&jointDef);
+
+		// EPAULE_DD
+		jointDef.Initialize(m_bodies[TRONC_D],m_bodies[BRAS_DD],m_bodies[TRONC_D]->GetWorldCenter()+b2Vec2(-0.34f,0.75f));
+		m_joints[EPAULE_DD] = (b2RevoluteJoint*) m_world->CreateJoint(&jointDef);
+
+		// EPAULE_DG
+		jointDef.Initialize(m_bodies[TRONC_D],m_bodies[BRAS_DG],m_bodies[TRONC_D]->GetWorldCenter()+b2Vec2(-0.6f,0.60f));
+		m_joints[EPAULE_DG] = (b2RevoluteJoint*) m_world->CreateJoint(&jointDef);
+
+		// EPAULE_GG
+		jointDef.Initialize(m_bodies[TRONC_G],m_bodies[BRAS_GG],m_bodies[TRONC_G]->GetWorldCenter()+b2Vec2(0.53f,0.40f));
+		m_joints[EPAULE_GG] = (b2RevoluteJoint*) m_world->CreateJoint(&jointDef);
+
+		// POIGNET_DD
+		jointDef.Initialize(m_bodies[BRAS_DD],m_bodies[MAIN_DD],m_bodies[BRAS_DD]->GetWorldCenter()+b2Vec2(0.60f,0.4f));
+		m_joints[POIGNET_DD] = (b2RevoluteJoint*) m_world->CreateJoint(&jointDef);
+
+		// POIGNET_DG
+		jointDef.Initialize(m_bodies[BRAS_DG],m_bodies[MAIN_DG],m_bodies[BRAS_DG]->GetWorldCenter()+b2Vec2(-0.6f,-0.4f));
+		m_joints[POIGNET_DG] = (b2RevoluteJoint*) m_world->CreateJoint(&jointDef);
+
+		// POIGNET_GG
+		jointDef.Initialize(m_bodies[BRAS_GG],m_bodies[MAIN_GG],m_bodies[BRAS_GG]->GetWorldCenter()+b2Vec2(0.6f,-0.4f));
+		m_joints[POIGNET_GG] = (b2RevoluteJoint*) m_world->CreateJoint(&jointDef);
+
+		// COU_D
+		jointDef.Initialize(m_bodies[TRONC_D],m_bodies[TETE_D],m_bodies[TRONC_D]->GetWorldCenter()+b2Vec2(-0.55f,0.72f));
+		m_joints[COU_D] = (b2RevoluteJoint*) m_world->CreateJoint(&jointDef);
+
+		// COU_G
+		jointDef.Initialize(m_bodies[TRONC_G],m_bodies[TETE_G],m_bodies[TRONC_G]->GetWorldCenter()+b2Vec2(0.4f,0.6f));
+		m_joints[COU_G] = (b2RevoluteJoint*) m_world->CreateJoint(&jointDef);
 
 		// Controleur
 		// ==========
 		m_PDControllers[CHEVILLE] = new PDController(2.0,1.0);
-		m_PDControllers[HANCHE] = new PDController(2.0,1.0);
+		m_PDControllers[HANCHE_D] = new PDController(2.0,1.0);
+		m_PDControllers[HANCHE_G] = new PDController(2.0,1.0);
+		m_PDControllers[EPAULE_DD] = new PDController(2.0,1.0);
+		m_PDControllers[EPAULE_DG] = new PDController(2.0,1.0);
+		m_PDControllers[EPAULE_GG] = new PDController(2.0,1.0);
+		m_PDControllers[POIGNET_DG] = new PDController(2.0,1.0);
+		m_PDControllers[POIGNET_DD] = new PDController(2.0,1.0);
+		m_PDControllers[POIGNET_GG] = new PDController(2.0,1.0);
+		m_PDControllers[COU_D] = new PDController(2.0,1.0);
+		m_PDControllers[COU_G] = new PDController(2.0,1.0);
 
 		// Creation du mouvement de reference a suivre
 		m_motion = new Motion("motion.txt");
@@ -115,23 +235,90 @@ void Creature::balanceController() {
 	// Etape 1.2: Calculer la force d'equilibre, en 3D, a appliquer a partir de la distance entre les CPS et CdM projetes au sol
 	b2Vec3 forceToApply (cpsMonde.x - m_positionCOM.x,0.0f,0.0f);
 
-	// Etape 2.1: decrire la position, en 3D, de la cheville dans le repere du pied
-	b2Vec3 positionOfAxisLocal(0.0f,0.2f,0.0f);
-	// Etape 2.2: decrire l'axe de rotation, en 3D, de la cheville dans le repere du pied : z
-    b2Vec3 axisOfRotationLocal (0.0f,0.0f,1.0f);
-    // Etape 2.3: appeller jacobianTranspose afin d'estimer le moment necessaire a la cheville pour simuler l'effet de la force
-    float jointTorque = jacobianTranspose(positionOfAxisLocal,axisOfRotationLocal,b2Vec3(m_positionCOM.x,m_positionCOM.y,0.0f),PIED,forceToApply);
-    // Etape 2.4: mettre a l'echelle l'erreur en moment articulaire
-    jointTorque *= 1.0f;
-    // Etape 2.5: ajouter le resultat dans le tableau m_motorTarget
+	// // Etape 2.1: decrire la position, en 3D, de la cheville dans le repere du pied
+	// b2Vec3 positionOfAxisLocal(0.0f,0.2f,0.0f);
+	// // Etape 2.2: decrire l'axe de rotation, en 3D, de la cheville dans le repere du pied : z
+    // b2Vec3 axisOfRotationLocal (0.0f,0.0f,1.0f);
+    // // Etape 2.3: appeller jacobianTranspose afin d'estimer le moment necessaire a la cheville pour simuler l'effet de la force
+    // float jointTorque = jacobianTranspose(positionOfAxisLocal,axisOfRotationLocal,b2Vec3(m_positionCOM.x,m_positionCOM.y,0.0f),PIED,forceToApply);
+    // // Etape 2.4: mettre a l'echelle l'erreur en moment articulaire
+    // jointTorque *= 1.0f;
+    // // Etape 2.5: ajouter le resultat dans le tableau m_motorTarget
+    // m_motorTarget[CHEVILLE] += jointTorque;
+
+    // // Etape 3.1 to 3.5: faire de meme pour la hanche
+	// positionOfAxisLocal = b2Vec3(0.0f,1.0f,0.0f);
+	// axisOfRotationLocal = b2Vec3(0.0f,0.0f,1.0f);
+	// jointTorque = jacobianTranspose(positionOfAxisLocal,axisOfRotationLocal,b2Vec3(m_positionCOM.x,m_positionCOM.y,0.0f),JAMBE,forceToApply);
+	// jointTorque *= 1.0f;
+    // m_motorTarget[HANCHE] += jointTorque;
+
+	//ETAPES PRECEDENTES POUR TOUTES LES ARTICULATIONS
+	b2Vec3 positionOfAxisLocal = b2Vec3(0.0f,1.0f,0.0f);
+	b2Vec3 axisOfRotationLocal = b2Vec3(0.0f,0.0f,1.0f);
+	float jointTorque = jacobianTranspose(positionOfAxisLocal,axisOfRotationLocal,b2Vec3(m_positionCOM.x,m_positionCOM.y,0.0f),PIED,forceToApply);
+	jointTorque *= 1.0f;
     m_motorTarget[CHEVILLE] += jointTorque;
 
-    // Etape 3.1 to 3.5: faire de meme pour la hanche
 	positionOfAxisLocal = b2Vec3(0.0f,1.0f,0.0f);
 	axisOfRotationLocal = b2Vec3(0.0f,0.0f,1.0f);
 	jointTorque = jacobianTranspose(positionOfAxisLocal,axisOfRotationLocal,b2Vec3(m_positionCOM.x,m_positionCOM.y,0.0f),JAMBE,forceToApply);
 	jointTorque *= 1.0f;
-    m_motorTarget[HANCHE] += jointTorque;
+    m_motorTarget[HANCHE_D] += jointTorque;
+
+	positionOfAxisLocal = b2Vec3(0.0f,1.0f,0.0f);
+	axisOfRotationLocal = b2Vec3(0.0f,0.0f,1.0f);
+	jointTorque = jacobianTranspose(positionOfAxisLocal,axisOfRotationLocal,b2Vec3(m_positionCOM.x,m_positionCOM.y,0.0f),JAMBE,forceToApply);
+	jointTorque *= 1.0f;
+    m_motorTarget[HANCHE_G] += jointTorque;
+
+	positionOfAxisLocal = b2Vec3(0.0f,1.0f,0.0f);
+	axisOfRotationLocal = b2Vec3(0.0f,0.0f,1.0f);
+	jointTorque = jacobianTranspose(positionOfAxisLocal,axisOfRotationLocal,b2Vec3(m_positionCOM.x,m_positionCOM.y,0.0f),EPAULE_DD,forceToApply);
+	jointTorque *= 1.0f;
+    m_motorTarget[BRAS_DD] += jointTorque;
+
+	positionOfAxisLocal = b2Vec3(0.0f,1.0f,0.0f);
+	axisOfRotationLocal = b2Vec3(0.0f,0.0f,1.0f);
+	jointTorque = jacobianTranspose(positionOfAxisLocal,axisOfRotationLocal,b2Vec3(m_positionCOM.x,m_positionCOM.y,0.0f),EPAULE_DG,forceToApply);
+	jointTorque *= 1.0f;
+    m_motorTarget[BRAS_DG] += jointTorque;
+
+	positionOfAxisLocal = b2Vec3(0.0f,1.0f,0.0f);
+	axisOfRotationLocal = b2Vec3(0.0f,0.0f,1.0f);
+	jointTorque = jacobianTranspose(positionOfAxisLocal,axisOfRotationLocal,b2Vec3(m_positionCOM.x,m_positionCOM.y,0.0f),EPAULE_GG,forceToApply);
+	jointTorque *= 1.0f;
+    m_motorTarget[BRAS_GG] += jointTorque;
+
+	positionOfAxisLocal = b2Vec3(0.0f,1.0f,0.0f);
+	axisOfRotationLocal = b2Vec3(30.0f,0.0f,0.0f);
+	jointTorque = jacobianTranspose(positionOfAxisLocal,axisOfRotationLocal,b2Vec3(m_positionCOM.x,m_positionCOM.y,0.0f),BRAS_DD,forceToApply);
+	jointTorque *= 1.0f;
+    m_motorTarget[POIGNET_DD] += jointTorque;
+
+	positionOfAxisLocal = b2Vec3(0.0f,1.0f,0.0f);
+	axisOfRotationLocal = b2Vec3(30.0f,0.0f,0.0f);
+	jointTorque = jacobianTranspose(positionOfAxisLocal,axisOfRotationLocal,b2Vec3(m_positionCOM.x,m_positionCOM.y,0.0f),BRAS_DG,forceToApply);
+	jointTorque *= 1.0f;
+    m_motorTarget[POIGNET_DG] += jointTorque;
+
+	positionOfAxisLocal = b2Vec3(0.0f,1.0f,0.0f);
+	axisOfRotationLocal = b2Vec3(30.0f,0.0f,0.0f);
+	jointTorque = jacobianTranspose(positionOfAxisLocal,axisOfRotationLocal,b2Vec3(m_positionCOM.x,m_positionCOM.y,0.0f),BRAS_GG,forceToApply);
+	jointTorque *= 1.0f;
+    m_motorTarget[POIGNET_GG] += jointTorque;
+
+	positionOfAxisLocal = b2Vec3(0.0f,1.0f,0.0f);
+	axisOfRotationLocal = b2Vec3(0.0f,0.0f,1.0f);
+ 	jointTorque = jacobianTranspose(positionOfAxisLocal,axisOfRotationLocal,b2Vec3(m_positionCOM.x,m_positionCOM.y,0.0f),TRONC_D,forceToApply);
+	jointTorque *= 1.0f;
+    m_motorTarget[COU_D] += jointTorque;
+
+	positionOfAxisLocal = b2Vec3(0.0f,1.0f,0.0f);
+	axisOfRotationLocal = b2Vec3(0.0f,0.0f,1.0f);
+ 	jointTorque = jacobianTranspose(positionOfAxisLocal,axisOfRotationLocal,b2Vec3(m_positionCOM.x,m_positionCOM.y,0.0f),TRONC_G,forceToApply);
+	jointTorque *= 1.0f;
+    m_motorTarget[COU_G] += jointTorque;
 
 }
 
@@ -163,7 +350,7 @@ void Creature::motionTracker() {
 
 bool Creature::hasFallen() {
 	if (m_hasFallen) return m_hasFallen; // vrai si deja a terre
-	if (m_bodies[TRONC]->GetWorldCenter().y < 1.22 ) {
+	if (m_bodies[TRONC_D]->GetWorldCenter().y < 1.22 ) {
             // detection que la creature est tombee (le CdM du tronc est au niveau de la plateforme)
             for (int j = 0; j < NB_ARTICULATIONS; ++j) {
                     m_joints[j]->SetMotorSpeed(0.0f);

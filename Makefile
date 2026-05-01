@@ -45,14 +45,14 @@ $(IMGUI_O_DIR):
 	mkdir -p $@
 
 $(IMGUI_O_DIR)/%.o: $(IMGUI_CPP_DIR)/%.cpp
-	g++ -Wall -O2 -std=c++11 -DGLEW_STATIC -IBox2D/src -c $< -o $@
+	g++ -Wall -O2 -std=c++23 -DGLEW_STATIC -IBox2D/src -c $< -o $@
 
 $(BOX2D_O_DIR):
 	mkdir -p $@
 	mkdir -p $(subst $(BOX2D_CPP_DIR), $(BOX2D_O_DIR), $(shell find $(BOX2D_CPP_DIR) -type d))
 
 $(BOX2D_O_DIR)/%.o: $(BOX2D_CPP_DIR)/%.cpp
-	g++ -Wall -O2 -std=c++11 -IBox2D/src -c $< -o $@
+	g++ -Wall -O2 -std=c++23 -IBox2D/src -c $< -o $@
 
 compile_imgui: $(IMGUI_O_DIR) $(IMGUI_O)
 	rm -f $(IMGUI_AR) && ar -rs $(IMGUI_AR) $(IMGUI_O)
@@ -65,7 +65,7 @@ $(MAIN_O_DIR):
 	mkdir -p $@/Framework
 
 $(MAIN_O_DIR)/%.o: $(MAIN_CPP_DIR)/%.cpp $(MAIN_O_DIR)
-	g++ -g -Wall -std=c++11 -DGLEW_STATIC -IBox2D/src -Isrc -c $< -o $@
+	g++ -g -Wall -std=c++23 -DGLEW_STATIC -IBox2D/src -Isrc -c $< -o $@
 
 main: $(MAIN_O)
 	g++ $^ $(MAIN_LIBS) -o ./TP_CONTROL_BIPED.out
