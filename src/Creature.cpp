@@ -43,7 +43,7 @@ Creature::Creature (b2World* world) : m_world (world), m_hasFallen(false), m_isT
 		m_bodies[JAMBE]->CreateFixture(&fixture);
 
 		// TRONC_D
-		bodyDef.position.Set(-0.8f,4.18f);
+		bodyDef.position.Set(-0.8f,4.2f);
 		bodyDef.angle = std::numbers::pi_v<float> / 5.0f;
 		m_bodies[TRONC_D] = m_world->CreateBody(&bodyDef);
         shape.SetAsBox(0.2f, 0.9f);
@@ -51,7 +51,7 @@ Creature::Creature (b2World* world) : m_world (world), m_hasFallen(false), m_isT
 		m_bodies[TRONC_D]->CreateFixture(&fixture);
 
 		// BRAS_DD
-		bodyDef.position.Set(-0.52f,5.38f);
+		bodyDef.position.Set(-0.46f,5.35f);
 		bodyDef.angle = std::numbers::pi_v<float> / 5.0f;
 		m_bodies[BRAS_DD] = m_world->CreateBody(&bodyDef);
         shape.SetAsBox(0.7f, 0.1f);
@@ -59,7 +59,7 @@ Creature::Creature (b2World* world) : m_world (world), m_hasFallen(false), m_isT
 		m_bodies[BRAS_DD]->CreateFixture(&fixture);
 
 		// BRAS_DG
-		bodyDef.position.Set(-2.05f,4.33f);
+		bodyDef.position.Set(-2.0f,4.23f);
 		bodyDef.angle = std::numbers::pi_v<float> / 5.0f;
 		m_bodies[BRAS_DG] = m_world->CreateBody(&bodyDef);
         shape.SetAsBox(0.7f, 0.1f);
@@ -67,7 +67,7 @@ Creature::Creature (b2World* world) : m_world (world), m_hasFallen(false), m_isT
 		m_bodies[BRAS_DG]->CreateFixture(&fixture);
 
 		// MAIN_DD
-		bodyDef.position.Set(0.28f,5.93f);
+		bodyDef.position.Set(0.34f,5.93f);
 		bodyDef.angle = std::numbers::pi_v<float> / 5.0f;
 		m_bodies[MAIN_DD] = m_world->CreateBody(&bodyDef);
         shape.SetAsBox(0.25f, 0.25f);
@@ -75,7 +75,7 @@ Creature::Creature (b2World* world) : m_world (world), m_hasFallen(false), m_isT
 		m_bodies[MAIN_DD]->CreateFixture(&fixture);
 
 		// MAIN_DG
-		bodyDef.position.Set(-2.8f,3.7f);
+		bodyDef.position.Set(-2.78f,3.63f);
 		bodyDef.angle = std::numbers::pi_v<float> / 5.0f;
 		m_bodies[MAIN_DG] = m_world->CreateBody(&bodyDef);
         shape.SetAsBox(0.25f, 0.25f);
@@ -83,7 +83,7 @@ Creature::Creature (b2World* world) : m_world (world), m_hasFallen(false), m_isT
 		m_bodies[MAIN_DG]->CreateFixture(&fixture);
 
 		// TETE_D
-		bodyDef.position.Set(-1.52f,5.16f);
+		bodyDef.position.Set(-1.55f,5.27f);
 		bodyDef.angle = std::numbers::pi_v<float> / 5.0f;
 		m_bodies[TETE_D] = m_world->CreateBody(&bodyDef);
         shape.SetAsBox(0.3f, 0.3f);
@@ -99,7 +99,7 @@ Creature::Creature (b2World* world) : m_world (world), m_hasFallen(false), m_isT
 		m_bodies[TRONC_G]->CreateFixture(&fixture);
 
 		// TETE_G
-		bodyDef.position.Set(1.35f,4.83f);
+		bodyDef.position.Set(1.35f,4.88f);
 		bodyDef.angle = -std::numbers::pi_v<float> / 5.0f;
 		m_bodies[TETE_G] = m_world->CreateBody(&bodyDef);
         shape.SetAsBox(0.3f, 0.3f);
@@ -147,11 +147,11 @@ Creature::Creature (b2World* world) : m_world (world), m_hasFallen(false), m_isT
 		m_joints[HANCHE_G] = (b2RevoluteJoint*) m_world->CreateJoint(&jointDef);
 
 		// EPAULE_DD
-		jointDef.Initialize(m_bodies[TRONC_D],m_bodies[BRAS_DD],m_bodies[TRONC_D]->GetWorldCenter()+b2Vec2(-0.34f,0.75f));
+		jointDef.Initialize(m_bodies[TRONC_D],m_bodies[BRAS_DD],m_bodies[TRONC_D]->GetWorldCenter()+b2Vec2(-0.31f,0.73f));
 		m_joints[EPAULE_DD] = (b2RevoluteJoint*) m_world->CreateJoint(&jointDef);
 
 		// EPAULE_DG
-		jointDef.Initialize(m_bodies[TRONC_D],m_bodies[BRAS_DG],m_bodies[TRONC_D]->GetWorldCenter()+b2Vec2(-0.6f,0.60f));
+		jointDef.Initialize(m_bodies[TRONC_D],m_bodies[BRAS_DG],m_bodies[TRONC_D]->GetWorldCenter()+b2Vec2(-0.58f,0.52f));
 		m_joints[EPAULE_DG] = (b2RevoluteJoint*) m_world->CreateJoint(&jointDef);
 
 		// EPAULE_GG
