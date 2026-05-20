@@ -211,7 +211,9 @@ static void sInterface() {
 		ImGui::Checkbox("Centre des masses", &settings.showCOM);
 		ImGui::Checkbox("Equilibre", &settings.balanceControl);
 		ImGui::Checkbox("Suivi de pose", &settings.motionTracking);
-		// Pour ajouter d'autres paramètres à l'interface, ex. gains des régulateurs PD
+		ImGui::Checkbox("Mode duel", &settings.fightMode);
+		ImGui::SliderFloat("Force duel", &settings.duelForceBalance, -1.0f, 1.0f);
+		// Pour ajouter d'autres paramï¿½tres ï¿½ l'interface, ex. gains des rï¿½gulateurs PD
 		//ImGui::SliderFloat("##Gain", &settings.gain, 0.0f, 500.0f, "%.0f");
 
 		ImGui::Text("Application");

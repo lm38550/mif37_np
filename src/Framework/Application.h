@@ -38,6 +38,8 @@ struct Settings {
 		showCOM = false;
 		balanceControl = true;
 		motionTracking = false;
+		fightMode = false;
+		duelForceBalance = 0.0f;
 		drawJoints = false;
 		drawContactPoints = false;
 		drawContactNormals = false;
@@ -49,6 +51,8 @@ struct Settings {
 	bool showCOM;
 	bool balanceControl;
 	bool motionTracking;
+	bool fightMode;
+	float duelForceBalance;
 	bool drawJoints;
 	bool drawContactPoints;
 	bool drawContactNormals;
@@ -131,11 +135,15 @@ protected:
 	b2Body*	m_COM;		                    // le CdM
 	Creature * m_creature;                  // la creature
 	float32 m_magnitudeToRotatePlatform;    // l'intensite de rotation
+	b2Vec2 m_duelTargetLeft;
+	b2Vec2 m_duelTargetRight;
 	bool m_rotateClockwise;                 // sens de rotation
 	double m_lastChangeRotation;            // temps du dernier changement de rotation
 	double m_lastShoot;                     // temps du dernier lancement de balle
 	double m_startBalance;                  // temps du dernier demarrage de l'equilibre
 	double m_balancedDuration;              // temps ecoule en equilibre (en secondes)
+	double m_lastFightJump;
+	double m_fightJumpPeriod;
 
 };
 

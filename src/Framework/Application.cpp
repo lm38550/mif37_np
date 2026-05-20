@@ -40,6 +40,11 @@ Application::Application() {
 	m_startBalance = glfwGetTime();
 	m_lastShoot = m_lastChangeRotation;
 	m_balancedDuration = 0.0f;
+	m_lastFightJump = glfwGetTime();
+	m_fightJumpPeriod = 2.0;
+
+	m_duelTargetLeft.Set(4.7f, 5.0f);
+	m_duelTargetRight.Set(-4.7f, 5.0f);
 
 	// Ground body
 	{
@@ -235,6 +240,24 @@ void Application::Step(Settings* settings) {
 	//if (!settings->pause) {
 	    // Controle de la creature
 	    m_creature->update(settings->balanceControl,settings->motionTracking);
+	    m_creature->setDuelForce(settings->duelForceBalance);
+
+	    // Fight mode: periodic jump impulses
+	    if (settings->fightMode && !m_creature->hasFallen()) {
+	        double time = glfwGetTime();
+
+	        if (time - m_lastFightJump > m_fightJumpPeriod) {
+	            m_lastFightJump = time;
+
+	            m_creature->applyJump(8.0f);
+	        }
+	    }
+
+	    if (settings->fightMode) {
+	        b2Color white(1.0f, 1.0f, 1.0f);
+	        g_debugDraw.DrawPoint(m_duelTargetLeft, 8.0f, white);
+	        g_debugDraw.DrawPoint(m_duelTargetRight, 8.0f, white);
+	    }
 
 	    // Simule un pas de temps
     	m_world->Step(timeStep, 8, 3);

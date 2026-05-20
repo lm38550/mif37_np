@@ -13,6 +13,8 @@ public:
 
 	void update(bool balanceControl, bool motionTracking);  // Mise a jour de la creature (controleur)
 	bool hasFallen();					                    // Vrai si la creature est tombee
+	void applyJump(float strength);
+	void setDuelForce(float f);
 
 	b2Vec2 getCOM() {return m_positionCOM;}	            // Retourne la position du CdM
 
@@ -31,6 +33,7 @@ protected:
 	bool        m_isTracking;           // Vrai si le suivi est active
 	Motion  *   m_motion;               // Le mouvement a suivre
 	b2Vec2      m_positionCOM;          // La position du CdM
+	float m_duelForce;
 
 	b2Vec2 computeCenterOfMass();                               // Calcule la position du CdM de la creature dans le repere du monde
 	void balanceController();                                   // Calcule et met a jour les moments articulaires pour equilibrer la creature

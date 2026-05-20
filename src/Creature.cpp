@@ -11,6 +11,7 @@ DWORD GetTickCount() {struct timespec ts;clock_gettime(CLOCK_REALTIME,&ts);retur
 using namespace std;
 
 Creature::Creature (b2World* world) : m_world (world), m_hasFallen(false), m_isTracking(false) { // Constructeur
+		m_duelForce = 0.0f;
 
 		// Creation des corps rigides
 		// ==========================
@@ -384,4 +385,16 @@ float Creature::jacobianTranspose(b2Vec3 positionOfAxisLocal, b2Vec3 axisOfRotat
 	float jointTorque = b2Dot(b2Cross(axisOfRotationWorld,(positionApplyForce - positionOfAxisInWorld)),forceToApply);
 	// Retourner le moment articulaire
 	return jointTorque;
+}
+
+
+void Creature::applyJump(float strength) {
+    b2Body* body = m_bodies[PIED];
+
+    b2Vec2 v = body->GetLinearVelocity();
+    body->SetLinearVelocity(b2Vec2(v.x, strength));
+}
+
+void Creature::setDuelForce(float f) {
+    m_duelForce = f;
 }
