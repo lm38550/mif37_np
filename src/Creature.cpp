@@ -33,14 +33,14 @@ Creature::Creature (b2World* world) : m_world (world), m_hasFallen(false), m_isT
 		m_bodies[PIED] = m_world->CreateBody(&bodyDef);
         shape.SetAsBox(1.0f, 0.2f);
         fixture.density = 7.5f;
-        fixture.friction = 0.92;
+        fixture.friction = 10.;
 		m_bodies[PIED]->CreateFixture(&fixture);
 
 		// JAMBE
 		bodyDef.position.Set(0.0f,2.44f);
 		m_bodies[JAMBE] = m_world->CreateBody(&bodyDef);
         shape.SetAsBox(0.3f, 1.0f);
-        fixture.density = 5.0f;
+        fixture.density = 3.0f;
 		m_bodies[JAMBE]->CreateFixture(&fixture);
 
 		// TRONC_D
@@ -56,7 +56,7 @@ Creature::Creature (b2World* world) : m_world (world), m_hasFallen(false), m_isT
 		bodyDef.angle = std::numbers::pi_v<float> / 5.0f;
 		m_bodies[BRAS_DD] = m_world->CreateBody(&bodyDef);
         shape.SetAsBox(0.7f, 0.1f);
-        fixture.density = 2.5f;
+        fixture.density = 2.0f;
 		m_bodies[BRAS_DD]->CreateFixture(&fixture);
 
 		// BRAS_DG
@@ -64,7 +64,7 @@ Creature::Creature (b2World* world) : m_world (world), m_hasFallen(false), m_isT
 		bodyDef.angle = std::numbers::pi_v<float> / 5.0f;
 		m_bodies[BRAS_DG] = m_world->CreateBody(&bodyDef);
         shape.SetAsBox(0.7f, 0.1f);
-        fixture.density = 2.5f;
+        fixture.density = 2.0f;
 		m_bodies[BRAS_DG]->CreateFixture(&fixture);
 
 		// MAIN_DD
@@ -112,7 +112,7 @@ Creature::Creature (b2World* world) : m_world (world), m_hasFallen(false), m_isT
 		bodyDef.angle = -std::numbers::pi_v<float> / 5.0f;
 		m_bodies[BRAS_GG] = m_world->CreateBody(&bodyDef);
         shape.SetAsBox(0.7f, 0.1f);
-        fixture.density = 2.5f;
+        fixture.density = 4.0f;
 		m_bodies[BRAS_GG]->CreateFixture(&fixture);
 
 		// MAIN_GG
@@ -120,7 +120,7 @@ Creature::Creature (b2World* world) : m_world (world), m_hasFallen(false), m_isT
 		bodyDef.angle = -std::numbers::pi_v<float> / 5.0f;
 		m_bodies[MAIN_GG] = m_world->CreateBody(&bodyDef);
         shape.SetAsBox(0.25f, 0.25f);
-        fixture.density = 1.0f;
+        fixture.density = 2.0f;
 		m_bodies[MAIN_GG]->CreateFixture(&fixture);
 		
 
@@ -129,8 +129,8 @@ Creature::Creature (b2World* world) : m_world (world), m_hasFallen(false), m_isT
 
 		// Proprietes communes
 		b2RevoluteJointDef jointDef;
-		jointDef.lowerAngle = -50.5f * b2_pi;
-		jointDef.upperAngle = 50.5f * b2_pi;
+		jointDef.lowerAngle = -0.35f * b2_pi;
+		jointDef.upperAngle =  0.35f * b2_pi;
 		jointDef.enableLimit = true;
 		jointDef.enableMotor = true;
 		jointDef.maxMotorTorque = 100.0f;
@@ -205,7 +205,7 @@ Creature::~Creature() { // Destructor
 		delete m_motion;
 }
 
-void Creature::update(bool balanceControl, bool motionTracking) {
+void Creature::update(bool balanceControl, bool motionTracking, bool fightMode, const b2Vec2& duelTargetLeft, const b2Vec2& duelTargetRight, const float& duelForceBalance) {
     // Remise a zero des moments articulaires
     for (int j = 0; j < NB_ARTICULATIONS; ++j) m_motorTarget[j] = 0.0;
     // Calcule et met a jour les moments articulaires necessaires a equilibrer la creature
@@ -213,8 +213,97 @@ void Creature::update(bool balanceControl, bool motionTracking) {
     // Calcule et met a jour les moments articulaires pour suivre le mouvement de reference
     if (motionTracking) motionTracker();
     else m_isTracking = false;
+
+    // Controle duel : les mains cherchent a atteindre les cibles
+    if (fightMode) duelController(duelTargetLeft, duelTargetRight, duelForceBalance);
+
     // Applique les moments articulaires en tant que "motor speed"
     for (int j = 0; j < NB_ARTICULATIONS; ++j) m_joints[j]->SetMotorSpeed(m_motorTarget[j]);
+}
+
+void Creature::duelController(const b2Vec2& duelTargetLeft, const b2Vec2& duelTargetRight, const float& duelForceBalance) {
+
+    // MAIN_GG -> cible gauche (à droite sur l'écran)
+    {
+        b2Vec2 handPos = m_bodies[MAIN_GG]->GetWorldCenter();
+        b2Vec2 error = duelTargetLeft - handPos;
+
+		float gain = 0.1;
+		if(duelForceBalance > 0) gain += duelForceBalance * 7.0;
+        b2Vec3 force(error.x * gain, error.y * gain, 0.0f);
+		b2Vec3 targetPos(handPos.x, handPos.y, 0.0f);
+
+        b2Vec3 axis(0.0f, 0.0f, 1.0f);
+
+		float hipTorque = jacobianTranspose(
+            b2Vec3(0.3f,1.0f,0.0f),
+            axis,
+            targetPos,
+            JAMBE,
+            force
+        );
+
+        float shoulderTorque = jacobianTranspose(
+            b2Vec3(0.53f,0.40f,0.0f),
+            axis,
+            targetPos,
+            TRONC_G,
+            force
+        );
+
+        float wristTorque = jacobianTranspose(
+            b2Vec3(0.6f,-0.4f,0.0f),
+            axis,
+            targetPos,
+            BRAS_GG,
+            force
+        );
+
+        m_motorTarget[HANCHE_G] += hipTorque;
+        m_motorTarget[EPAULE_GG] += shoulderTorque;
+        m_motorTarget[POIGNET_GG] += wristTorque;
+    }
+
+    // MAIN_DG -> cible droite (à gauche sur l'écran)
+    {
+        b2Vec2 handPos = m_bodies[MAIN_DG]->GetWorldCenter();
+        b2Vec2 error = duelTargetRight - handPos;
+
+		float gain = 0.1;
+		if(duelForceBalance < 0) gain += -duelForceBalance * 7.0;
+        b2Vec3 force(error.x * gain, error.y * gain, 0.0f);
+		b2Vec3 targetPos(handPos.x, handPos.y, 0.0f);
+
+        b2Vec3 axis(0.0f, 0.0f, 1.0f);
+
+	    float hipTorque = jacobianTranspose(
+            b2Vec3(-0.3f,1.0f,0.0f),
+            axis,
+            targetPos,
+            JAMBE,
+            force
+        );
+
+        float shoulderTorque = jacobianTranspose(
+            b2Vec3(-0.58f,0.52f,0.0f),
+            axis,
+            targetPos,
+            TRONC_D,
+            force
+        );
+
+        float wristTorque = jacobianTranspose(
+            b2Vec3(-0.6f,-0.4f,0.0f),
+            axis,
+            targetPos,
+            BRAS_DG,
+            force
+        );
+
+        m_motorTarget[HANCHE_D] += hipTorque;
+        m_motorTarget[EPAULE_DG] += shoulderTorque;
+        m_motorTarget[POIGNET_DG] += wristTorque;
+    }
 }
 
 void Creature::balanceController() {
@@ -292,19 +381,19 @@ void Creature::balanceController() {
     m_motorTarget[BRAS_GG] += jointTorque;
 
 	positionOfAxisLocal = b2Vec3(0.0f,1.0f,0.0f);
-	axisOfRotationLocal = b2Vec3(30.0f,0.0f,0.0f);
+	axisOfRotationLocal = b2Vec3(0.0f,0.0f,1.0f);
 	jointTorque = jacobianTranspose(positionOfAxisLocal,axisOfRotationLocal,b2Vec3(m_positionCOM.x,m_positionCOM.y,0.0f),BRAS_DD,forceToApply);
 	jointTorque *= 1.0f;
     m_motorTarget[POIGNET_DD] += jointTorque;
 
 	positionOfAxisLocal = b2Vec3(0.0f,1.0f,0.0f);
-	axisOfRotationLocal = b2Vec3(30.0f,0.0f,0.0f);
+	axisOfRotationLocal = b2Vec3(0.0f,0.0f,1.0f);
 	jointTorque = jacobianTranspose(positionOfAxisLocal,axisOfRotationLocal,b2Vec3(m_positionCOM.x,m_positionCOM.y,0.0f),BRAS_DG,forceToApply);
 	jointTorque *= 1.0f;
     m_motorTarget[POIGNET_DG] += jointTorque;
 
 	positionOfAxisLocal = b2Vec3(0.0f,1.0f,0.0f);
-	axisOfRotationLocal = b2Vec3(30.0f,0.0f,0.0f);
+	axisOfRotationLocal = b2Vec3(0.0f,0.0f,1.0f);
 	jointTorque = jacobianTranspose(positionOfAxisLocal,axisOfRotationLocal,b2Vec3(m_positionCOM.x,m_positionCOM.y,0.0f),BRAS_GG,forceToApply);
 	jointTorque *= 1.0f;
     m_motorTarget[POIGNET_GG] += jointTorque;
@@ -388,11 +477,11 @@ float Creature::jacobianTranspose(b2Vec3 positionOfAxisLocal, b2Vec3 axisOfRotat
 }
 
 
-void Creature::applyJump(float strength) {
+void Creature::applyJump(float strength, float duelForceBalance) {
     b2Body* body = m_bodies[PIED];
 
     b2Vec2 v = body->GetLinearVelocity();
-    body->SetLinearVelocity(b2Vec2(v.x, strength));
+    body->SetLinearVelocity(b2Vec2(duelForceBalance, strength));
 }
 
 void Creature::setDuelForce(float f) {

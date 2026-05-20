@@ -239,7 +239,14 @@ void Application::Step(Settings* settings) {
 
 	//if (!settings->pause) {
 	    // Controle de la creature
-	    m_creature->update(settings->balanceControl,settings->motionTracking);
+	    m_creature->update(
+	        settings->balanceControl,
+	        settings->motionTracking,
+	        settings->fightMode,
+	        m_duelTargetLeft,
+	        m_duelTargetRight,
+			settings->duelForceBalance
+	    );
 	    m_creature->setDuelForce(settings->duelForceBalance);
 
 	    // Fight mode: periodic jump impulses
@@ -249,7 +256,7 @@ void Application::Step(Settings* settings) {
 	        if (time - m_lastFightJump > m_fightJumpPeriod) {
 	            m_lastFightJump = time;
 
-	            m_creature->applyJump(8.0f);
+	            m_creature->applyJump(8.0f, settings->duelForceBalance);
 	        }
 	    }
 

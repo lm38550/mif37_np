@@ -11,9 +11,9 @@ public:
 	Creature (b2World* world);               // Constructeur
 	virtual	~Creature();                     // Destructeur
 
-	void update(bool balanceControl, bool motionTracking);  // Mise a jour de la creature (controleur)
+	void update(bool balanceControl, bool motionTracking, bool fightMode, const b2Vec2& duelTargetLeft, const b2Vec2& duelTargetRight, const float& duelForceBalance);  // Mise a jour de la creature (controleur)
 	bool hasFallen();					                    // Vrai si la creature est tombee
-	void applyJump(float strength);
+	void applyJump(float strength, float duelForceBalance);
 	void setDuelForce(float f);
 
 	b2Vec2 getCOM() {return m_positionCOM;}	            // Retourne la position du CdM
@@ -38,6 +38,7 @@ protected:
 	b2Vec2 computeCenterOfMass();                               // Calcule la position du CdM de la creature dans le repere du monde
 	void balanceController();                                   // Calcule et met a jour les moments articulaires pour equilibrer la creature
 	void motionTracker();                                       // Calcule et met a jour les moments articulaires pour suivre le mouvement de reference
+	void duelController(const b2Vec2& duelTargetLeft, const b2Vec2& duelTargetRight, const float& duelForceBalance); // Controle des bras pour toucher les cibles
 	float jacobianTranspose(b2Vec3,b2Vec3,b2Vec3,int,b2Vec3);   // Calcule les moments necessaires a simuler les effets de la force (en 3D)
 
 };
