@@ -20,8 +20,8 @@ public:
 
 protected:
 
-	enum {PIED,JAMBE,TRONC_D,TRONC_G,BRAS_DD,BRAS_DG,BRAS_GG,MAIN_DD,MAIN_DG,MAIN_GG,TETE_G,TETE_D,NB_CORPS};           // Segments de la creature
-	enum {CHEVILLE,HANCHE_D,HANCHE_G,EPAULE_DD,EPAULE_DG,EPAULE_GG,POIGNET_DD,POIGNET_DG,POIGNET_GG,COU_D,COU_G,NB_ARTICULATIONS};    // Articulations de la creature
+	enum {PIED,JAMBE,TRONC_G,TRONC_D,BRAS_GD,BRAS_GG,BRAS_DD,MAIN_GD,MAIN_GG,MAIN_DD,TETE_D,TETE_G,NB_CORPS};           // Segments de la creature
+	enum {CHEVILLE,HANCHE_G,HANCHE_D,EPAULE_GD,EPAULE_GG,EPAULE_DD,POIGNET_GD,POIGNET_GG,POIGNET_DD,COU_D,COU_G,NB_ARTICULATIONS};    // Articulations de la creature
 
 	b2World             *	m_world;		    		        // Le monde physique
 	b2Body			    *	m_bodies[NB_CORPS];                 // Le tableau de corps rigides
