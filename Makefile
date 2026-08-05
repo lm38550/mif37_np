@@ -82,11 +82,10 @@ MAIN_LIBS = \
 else
 
 MAIN_LIBS = \
-	-LBox2D/lib/mac \
+	-LBox2D/lib/linux \
 	-lBox2D_d \
 	-lIMGUI_d \
-	-lGLEW \
-	-lglfw \
+	-L/opt/homebrew/lib -lGLEW -lglfw \
 	-framework OpenGL \
 	-framework Cocoa \
 	-framework IOKit \
